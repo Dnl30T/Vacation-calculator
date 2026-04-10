@@ -1,0 +1,96 @@
+<div class="app-wrapper">
+  <header class="app-header">
+    <div class="header-content">
+      <div class="header-title">
+        <span class="header-icon">🌴</span>
+        <h1>Planejador de Férias</h1>
+        <span class="year-badge">{{ year() }}</span>
+      </div>
+      <div class="header-actions">
+        <label class="btn btn-outline btn-sm">
+          Importar dados
+          <input type="file" accept=".json" style="display:none" (change)="importAll($event)" />
+        </label>
+        <button class="btn btn-outline btn-sm" (click)="exportAll()">Exportar dados</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="content-row">
+
+    <!-- Left sidebar: scrollable controls panel -->
+    <aside class="sidebar">
+      <div class="sidebar-scroll">
+        <app-holidays [year]="year()" />
+
+        <!-- Mode toggle -->
+        <div class="mode-toggle">
+          <button
+            class="mode-btn"
+            [class.active]="mode() === 'manual'"
+            (click)="setMode('manual')"
+          >✍️ Manual</button>
+          <button
+            class="mode-btn"
+            [class.active]="mode() === 'distribution'"
+            (click)="setMode('distribution')"
+          >📋 Distribuições</button>
+        </div>
+
+        @if (mode() === 'manual') {
+          <app-vacation-periods />
+        } @else {
+          <app-distribution-selector
+            [distributions]="distributions()"
+            [selectedId]="selectedDistributionId()"
+            (distributionsChange)="distributions.set($event)"
+            (selectedIdChange)="selectedDistributionId.set($event)"
+          />
+        }
+
+        @if (errorMessage()) {
+          <p class="error-message">⚠️ {{ errorMessage() }}</p>
+        }
+
+        <!-- Sticky-bottom calculate button -->
+        <div class="calc-sticky">
+          <button
+            class="btn btn-calculate"
+            (click)="calculate()"
+            [disabled]="isCalculating()"
+          >
+            @if (isCalculating()) {
+              <span class="spinner"></span> Calculando...
+            } @else {
+              🧮 Calcular
+            }
+          </button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Right panel: calendar + results, independently scrollable -->
+    <div class="right-panel">
+      <app-calendar [year]="year()" [result]="calendarResult" />
+
+      @if (mode() === 'manual' && result()) {
+        <app-results [result]="result()" />
+      }
+
+      @if (mode() === 'distribution' && distributionResults().length > 0) {
+        <div class="dist-results-area">
+          <app-distribution-results
+            [results]="distributionResults()"
+            [selectedId]="selectedDistributionId()"
+            (selectionChange)="onDistributionSelected($event)"
+          />
+          @if (selectedResult()) {
+            <app-results [result]="selectedResult()" />
+          }
+        </div>
+      }
+    </div>
+
+  </div>
+</div>
+

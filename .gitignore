@@ -1,0 +1,8 @@
+node_modules
+dist/
+
+# API key configuration — never commit real keys
+env.yaml
+src/environments/environment.ts
+src/environments/environment.prod.ts
+
